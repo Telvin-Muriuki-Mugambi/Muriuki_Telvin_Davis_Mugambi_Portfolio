@@ -1,13 +1,9 @@
-import './App.css'
-
 function App() {
 
 
   return (
     <>
-      <div>
-        <h1>Development</h1>
-      </div>
+     
     </>
   )
 }
