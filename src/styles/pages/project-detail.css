@@ -1,0 +1,121 @@
+.project-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+
+.project-detail__back {
+  align-self: flex-start;
+  color: var(--color-muted);
+  font-size: 16px;
+  transition: color 150ms ease-out;
+}
+
+.project-detail__back:hover {
+  color: var(--color-primary);
+}
+
+.project-detail__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.project-detail__header .section-label {
+  color: var(--color-primary);
+}
+
+.project-detail__summary {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 30px;
+  text-wrap: pretty;
+}
+
+.project-detail__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--color-outline);
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.project-detail__meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 16px 0;
+}
+
+.project-detail__meta dt {
+  color: var(--color-muted);
+  font: 400 12px/18px var(--font-label);
+  text-transform: uppercase;
+}
+
+.project-detail__meta dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 25px;
+}
+
+.project-detail__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.project-detail__sections section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-detail__sections h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.project-detail__sections p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 29px;
+}
+
+.project-detail--not-found {
+  min-height: 70vh;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.project-detail--not-found > .section-label {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .project-detail {
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+
+  .project-detail__meta {
+    grid-template-columns: 1fr;
+  }
+
+  .project-detail__meta > div {
+    border-bottom: 1px solid var(--color-outline);
+  }
+
+  .project-detail__meta > div:last-child {
+    border-bottom: 0;
+  }
+}

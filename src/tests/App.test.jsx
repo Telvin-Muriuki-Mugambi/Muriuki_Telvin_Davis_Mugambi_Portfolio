@@ -30,7 +30,7 @@ describe('App Component', () => {
     fireEvent.click(mobileNavigation.getByRole('link', { name: 'Projects' }));
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Projects');
+      expect(screen.getByRole('heading', { name: 'Selected Work & Case Studies' })).toBeInTheDocument();
     });
     expect(window.location.pathname).toBe('/projects');
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
@@ -40,10 +40,40 @@ describe('App Component', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('link', { name: 'Projects' }));
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Projects'));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Selected Work & Case Studies' })).toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByRole('link', { name: 'Telvin Muriuki' }));
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('I build thoughtful, reliable digital experiences.'));
     expect(window.location.pathname).toBe('/');
+  });
+
+  it('filters projects and opens the selected project detail route', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Projects' }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Selected Work & Case Studies' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Systems' }));
+    expect(screen.getByRole('link', { name: /Sample Systems Project/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Sample Web Application/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /Sample Systems Project/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Sample Systems Project' })).toBeInTheDocument();
+    });
+    expect(window.location.pathname).toBe('/projects/sample-systems-project');
+    expect(screen.getByRole('heading', { name: 'The challenge' })).toBeInTheDocument();
+  });
+
+  it('shows a not-found state for an unknown project ID', () => {
+    window.history.replaceState(null, '', '/projects/unknown-project');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'This project is unavailable.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to all projects/ })).toHaveAttribute('href', '/projects');
   });
 });

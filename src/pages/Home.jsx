@@ -1,3 +1,5 @@
+import RouteLink from '../components/RouteLink'
+import projects from '../data/projects'
 import homeData from '../data/homeData'
 import '../styles/pages/home.css'
 
@@ -5,7 +7,7 @@ function SectionTitle({ children }) {
   return <h2 className="section-label">{children}</h2>
 }
 
-export default function Home() {
+export default function Home({ onNavigate }) {
   return (
     <main className="home-content" id="home">
       <section className="hero">
@@ -40,8 +42,31 @@ export default function Home() {
       <section className="home-section" id="projects">
         <div className="section-heading">
           <SectionTitle>Selected projects</SectionTitle>
+          <RouteLink className="section-link" to="/projects" onNavigate={onNavigate}>
+            All projects <span aria-hidden="true">→</span>
+          </RouteLink>
         </div>
-        <p className="empty-section">Projects will be featured here soon.</p>
+        <ul className="project-preview-list">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <RouteLink
+                className="project-preview"
+                to={`/projects/${project.id}`}
+                onNavigate={onNavigate}
+              >
+                <div className="project-preview__heading">
+                  <span className="project-preview__year">{project.year}</span>
+                  <h3>{project.title}</h3>
+                  <span className="project-preview__role">{project.role}</span>
+                </div>
+                <p>{project.description}</p>
+                <span className="project-preview__technologies">
+                  {project.technologies.join(' · ')}
+                </span>
+              </RouteLink>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="home-section home-section--details">
