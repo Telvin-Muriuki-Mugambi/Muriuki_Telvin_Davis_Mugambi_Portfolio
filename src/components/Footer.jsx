@@ -1,3 +1,4 @@
+import socialLinks from '../data/socialLinks'
 import '../styles/components/footer.css'
 
 export default function Footer() {
@@ -5,7 +6,13 @@ export default function Footer() {
     <footer className="site-footer" id="contact">
       <div className="site-footer__inner">
         <span>© {new Date().getFullYear()} Telvin Muriuki</span>
-        <span>Contact details coming soon.</span>
+        <nav className="site-footer__social-links" aria-label="Social links">
+          {socialLinks.map(({ label, href }) => (
+            <a href={href} key={label} rel="noreferrer" target="_blank">
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   )

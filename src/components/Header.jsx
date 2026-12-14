@@ -1,53 +1,39 @@
 import { useState } from 'react'
+import RouteLink from './RouteLink'
 import '../styles/components/header.css'
 
 const navigation = [
-  { label: 'Home', page: 'home' },
-  { label: 'Projects', page: 'projects' },
-  { label: 'Blog', page: 'blog' },
-  { label: 'Contact', page: 'contact' },
+  { label: 'Home', page: 'home', to: '/' },
+  { label: 'Projects', page: 'projects', to: '/projects' },
+  { label: 'Blog', page: 'blog', to: '/blog' },
+  { label: 'Contact', page: 'contact', to: '/contact' },
 ]
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
-
-function getPageHref(page) {
-  return `${basePath}${page === 'home' ? '/' : `/${page}`}`
-}
 
 export default function Header({ currentPage, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
-  function handleNavigation(event, href) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return
-    }
-
-    event.preventDefault()
-    onNavigate(href)
-    setMenuOpen(false)
-  }
-
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <a
+        <RouteLink
           className="site-header__brand"
-          href={getPageHref('home')}
-          onClick={(event) => handleNavigation(event, getPageHref('home'))}
+          to="/"
+          onNavigate={onNavigate}
         >
           Telvin Muriuki
-        </a>
+        </RouteLink>
 
         <nav className="site-nav site-nav--desktop" aria-label="Primary">
-          {navigation.map(({ label, page }) => (
-            <a
+          {navigation.map(({ label, page, to }) => (
+            <RouteLink
               aria-current={page === currentPage ? 'page' : undefined}
               className={page === currentPage ? 'site-nav__link is-active' : 'site-nav__link'}
-              href={getPageHref(page)}
-              onClick={(event) => handleNavigation(event, getPageHref(page))}
+              to={to}
+              onNavigate={onNavigate}
               key={label}
             >
               {label}
-            </a>
+            </RouteLink>
           ))}
         </nav>
 
@@ -65,16 +51,17 @@ export default function Header({ currentPage, onNavigate }) {
 
       {menuOpen && (
         <nav className="site-nav site-nav--mobile" id="mobile-navigation" aria-label="Mobile navigation">
-          {navigation.map(({ label, page }) => (
-            <a
+          {navigation.map(({ label, page, to }) => (
+            <RouteLink
               aria-current={page === currentPage ? 'page' : undefined}
               className={page === currentPage ? 'site-nav__link is-active' : 'site-nav__link'}
-              href={getPageHref(page)}
+              to={to}
+              onNavigate={onNavigate}
+              onClick={() => setMenuOpen(false)}
               key={label}
-              onClick={(event) => handleNavigation(event, getPageHref(page))}
             >
               {label}
-            </a>
+            </RouteLink>
           ))}
         </nav>
       )}

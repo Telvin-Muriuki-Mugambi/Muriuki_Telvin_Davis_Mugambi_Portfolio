@@ -5,6 +5,8 @@ import Blog from '../pages/Blog'
 import Contact from '../pages/Contact'
 import Home from '../pages/Home'
 import Projects from '../pages/Projects'
+import ProjectDetail from '../lib/ProjectDetail'
+import projects from '../data/projects'
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 const pagePaths = {
@@ -27,7 +29,9 @@ function normalizePath(path) {
     : path
   const normalizedPath = appPath.replace(/\/+$/, '') || '/'
 
-  return Object.hasOwn(pages, normalizedPath) ? normalizedPath : '/'
+  return Object.hasOwn(pages, normalizedPath) || /^\/projects\/[^/]+$/.test(normalizedPath)
+    ? normalizedPath
+    : '/'
 }
 
 export default function Navigation() {
@@ -51,13 +55,25 @@ export default function Navigation() {
     setCurrentPath(nextPath)
   }
 
-  const currentPage = currentPath === '/' ? 'home' : currentPath.slice(1)
+  const projectMatch = currentPath.match(/^\/projects\/([^/]+)$/)
+  const currentPage = currentPath === '/'
+    ? 'home'
+    : currentPath.startsWith('/projects')
+      ? 'projects'
+      : currentPath.slice(1)
   const Page = pages[currentPath]
 
   return (
     <>
       <Header currentPage={currentPage} onNavigate={navigate} />
-      <Page />
+      {projectMatch ? (
+        <ProjectDetail
+          project={projects.find(({ id }) => id === projectMatch[1])}
+          onNavigate={navigate}
+        />
+      ) : (
+        <Page onNavigate={navigate} />
+      )}
       <Footer />
     </>
   )
