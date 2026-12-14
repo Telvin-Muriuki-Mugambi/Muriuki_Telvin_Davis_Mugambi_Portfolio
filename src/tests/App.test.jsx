@@ -19,6 +19,24 @@ describe('App Component', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
+  it('renders the provided social links in the footer', () => {
+    render(<App />);
+
+    const socialNavigation = within(screen.getByRole('navigation', { name: 'Social links' }));
+    expect(socialNavigation.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/Telvin-Muriuki-Mugambi',
+    );
+    expect(socialNavigation.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/telvin-muriuki-davis-mugambi/',
+    );
+    expect(socialNavigation.getByRole('link', { name: 'X' })).toHaveAttribute(
+      'href',
+      'https://x.com/Muriuki_Telvin',
+    );
+  });
+
   it('opens the mobile navigation and closes it after selecting a link', async () => {
     render(<App />);
 
