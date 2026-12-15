@@ -1,3 +1,4 @@
+import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import '../styles/pages/blog-detail.css'
 
@@ -61,6 +62,8 @@ export default function BlogDetail({ post, onNavigate }) {
           })}
         </div>
       </article>
+
+      <CTA />
     </main>
   )
 }

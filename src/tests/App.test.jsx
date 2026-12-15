@@ -74,6 +74,7 @@ describe('App Component', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Selected Work & Case Studies' })).toBeInTheDocument();
     });
+    expect(screen.getByRole('heading', { name: 'Interested in working together?' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Systems' }));
     expect(screen.getByRole('link', { name: /Sample Systems Project/ })).toBeInTheDocument();
@@ -85,6 +86,7 @@ describe('App Component', () => {
     });
     expect(window.location.pathname).toBe('/projects/sample-systems-project');
     expect(screen.getByRole('heading', { name: 'The challenge' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Working on something similar?' })).toBeInTheDocument();
   });
 
   it('shows a not-found state for an unknown project ID', () => {
@@ -102,6 +104,8 @@ describe('App Component', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Writing' })).toBeInTheDocument();
     });
+    expect(screen.getByRole('heading', { name: "Read new essays when they're published" })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Engineering' }));
     expect(screen.getByRole('link', { name: /Why a Plain SQLite Cache/ })).toBeInTheDocument();
@@ -114,6 +118,27 @@ describe('App Component', () => {
     expect(window.location.pathname).toBe('/blog/plain-sqlite-client-cache');
     expect(screen.getByRole('heading', { name: 'Make the data model explicit' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /All writing/ })).toHaveAttribute('href', '/blog');
+    expect(screen.getByRole('heading', { name: "Read new essays when they're published" })).toBeInTheDocument();
+  });
+
+  it('explains that the newsletter form is a preview until connected', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Blog' }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Writing' })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email address' }), {
+      target: { value: 'reader@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Newsletter sign-up will be available once the site is connected to a mailing service.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));
+    expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveFocus();
   });
 
   it('renders a not-found state for an unknown article ID', () => {

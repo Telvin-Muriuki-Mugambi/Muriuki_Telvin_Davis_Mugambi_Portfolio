@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import projects from '../data/projects'
 import '../styles/pages/projects.css'
@@ -64,15 +65,7 @@ export default function Projects({ onNavigate }) {
         ))}
       </ul>
 
-      <section className="projects-page__contact">
-        <div>
-          <h2>Interested in working together?</h2>
-          <p>Get in touch to discuss a project or collaboration.</p>
-        </div>
-        <RouteLink className="button button--primary" to="/contact" onNavigate={onNavigate}>
-          Contact
-        </RouteLink>
-      </section>
+      <CTA />
     </main>
   )
 }

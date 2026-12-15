@@ -1,3 +1,4 @@
+import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import '../styles/pages/project-detail.css'
 
@@ -59,6 +60,8 @@ export default function ProjectDetail({ project, onNavigate }) {
           <p>{project.outcome}</p>
         </section>
       </div>
+
+      <CTA />
 
       <RouteLink className="button button--text" to="/projects" onNavigate={onNavigate}>
         <span aria-hidden="true">←</span> Back to all projects

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import blogPosts from '../data/blogPosts'
 import '../styles/pages/blog.css'
@@ -69,6 +70,8 @@ export default function Blog({ onNavigate }) {
           ))}
         </ul>
       </section>
+
+      <CTA />
     </main>
   )
 }

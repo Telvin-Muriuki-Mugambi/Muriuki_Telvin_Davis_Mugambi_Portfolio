@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CTAProvider } from '../contexts/CTAProvider'
 import Footer from './Footer'
 import Header from './Header'
 import Blog from '../pages/Blog'
@@ -71,7 +72,7 @@ export default function Navigation() {
   const Page = pages[currentPath]
 
   return (
-    <>
+    <CTAProvider currentPath={currentPath} onNavigate={navigate}>
       <Header currentPage={currentPage} onNavigate={navigate} />
       {projectMatch ? (
         <ProjectDetail
@@ -87,6 +88,6 @@ export default function Navigation() {
         <Page onNavigate={navigate} />
       )}
       <Footer />
-    </>
+    </CTAProvider>
   )
 }
