@@ -37,6 +37,40 @@ describe('App Component', () => {
     );
   });
 
+  it('renders the contact form and shows that submissions are not sent yet', async () => {
+    render(<App />);
+
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', {
+        name: 'Contact',
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Reach Out' })).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole('link', { name: /Code repositories/ })).toHaveAttribute(
+      'href',
+      'https://github.com/Telvin-Muriuki-Mugambi',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Freelance Project' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Alex Rivera' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+      target: { value: 'alex@example.com' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'I would like to discuss a project.' },
+    });
+    fireEvent.submit(screen.getByRole('form', { name: 'Contact form' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Your message about Freelance Project has not been sent',
+    );
+    expect(screen.queryByRole('heading', { name: 'Message sent' })).not.toBeInTheDocument();
+  });
+
   it('opens the mobile navigation and closes it after selecting a link', async () => {
     render(<App />);
 
