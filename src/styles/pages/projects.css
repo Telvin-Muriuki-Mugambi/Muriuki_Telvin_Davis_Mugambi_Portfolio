@@ -125,29 +125,6 @@
   margin: 8px 0 0 56px;
 }
 
-.projects-page__contact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 56px 0;
-  border-top: 1px solid var(--color-outline);
-}
-
-.projects-page__contact h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 26px;
-}
-
-.projects-page__contact p {
-  margin: 4px 0 0;
-  color: var(--color-muted);
-  font-size: 16px;
-  line-height: 29px;
-}
-
 @media (max-width: 600px) {
   .projects-page__intro {
     padding-top: 48px;
@@ -172,9 +149,4 @@
     margin-left: 0;
   }
 
-  .projects-page__contact {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 48px 0;
-  }
 }
