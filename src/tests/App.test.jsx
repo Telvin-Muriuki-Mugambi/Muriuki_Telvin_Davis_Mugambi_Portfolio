@@ -94,4 +94,33 @@ describe('App Component', () => {
     expect(screen.getByRole('heading', { name: 'This project is unavailable.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to all projects/ })).toHaveAttribute('href', '/projects');
   });
+
+  it('filters articles and opens the selected article detail route', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Blog' }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Writing' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Engineering' }));
+    expect(screen.getByRole('link', { name: /Why a Plain SQLite Cache/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Designing Calm Interfaces/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /Why a Plain SQLite Cache/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Why a Plain SQLite Cache Can Simplify Client State' })).toBeInTheDocument();
+    });
+    expect(window.location.pathname).toBe('/blog/plain-sqlite-client-cache');
+    expect(screen.getByRole('heading', { name: 'Make the data model explicit' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All writing/ })).toHaveAttribute('href', '/blog');
+  });
+
+  it('renders a not-found state for an unknown article ID', () => {
+    window.history.replaceState(null, '', '/blog/unknown-article');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'This article is unavailable.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back to all writing/ })).toHaveAttribute('href', '/blog');
+  });
 });
