@@ -4,7 +4,7 @@ A modern personal portfolio for Telvin Muriuki, built with React and Vite. The s
 
 ## Live Demo
 
-- **GitHub Pages:** [https://telvin-muriuki-mugambi.github.io/muriuki-telvin-davis-mugambi-portfolio](https://telvin-muriuki-mugambi.github.io/muriuki-telvin-davis-mugambi-portfolio)
+- **GitHub Pages:** [https://telvin-muriuki-mugambi.github.io/Muriuki_Telvin_Davis_Mugambi_Portfolio/](https://telvin-muriuki-mugambi.github.io/Muriuki_Telvin_Davis_Mugambi_Portfolio/)
 
 ## Features
 
