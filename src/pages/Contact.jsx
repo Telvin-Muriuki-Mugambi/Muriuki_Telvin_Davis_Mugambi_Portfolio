@@ -1,0 +1,142 @@
+import { useState } from 'react'
+import socialLinks from '../data/socialLinks'
+import '../styles/pages/contact.css'
+
+const inquiryTypes = ['Hiring / Full-Time', 'Freelance Project', 'General / Hello']
+
+const socialDescriptions = {
+  GitHub: 'Code repositories and open-source work',
+  LinkedIn: 'Professional experience and career background',
+  X: 'Short-form notes and conversations',
+}
+
+function formatSocialUrl(href) {
+  const url = new URL(href)
+  return `${url.host}${url.pathname.replace(/\/$/, '')} ↗`
+}
+
+export default function Contact() {
+  const [selectedInquiry, setSelectedInquiry] = useState(inquiryTypes[0])
+  const [submitAttempted, setSubmitAttempted] = useState(false)
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setSubmitAttempted(true)
+  }
+
+  return (
+    <main className="home-content contact-page" id="top">
+      <section className="contact-page__intro">
+        <p className="section-label">Contact</p>
+        <h1>Reach Out</h1>
+        <p>
+          For full-time roles, project collaborations, or a quick hello, send me a note.
+          Share a little context and I&apos;ll get back to you as soon as I can.
+        </p>
+      </section>
+
+      <section className="contact-form-section" aria-label="Send a message">
+        <form aria-label="Contact form" className="contact-form" onSubmit={handleSubmit}>
+          <div className="contact-form__field">
+            <span className="contact-form__label">Inquiry type</span>
+            <div className="contact-form__inquiry-types" role="group" aria-label="Inquiry type">
+              {inquiryTypes.map((inquiryType) => (
+                <button
+                  aria-pressed={selectedInquiry === inquiryType}
+                  className={
+                    selectedInquiry === inquiryType
+                      ? 'contact-form__inquiry is-selected'
+                      : 'contact-form__inquiry'
+                  }
+                  key={inquiryType}
+                  onClick={() => setSelectedInquiry(inquiryType)}
+                  type="button"
+                >
+                  {inquiryType}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="contact-form__fields">
+            <label className="contact-form__field" htmlFor="contact-name">
+              <span className="contact-form__label">Name</span>
+              <input
+                autoComplete="name"
+                id="contact-name"
+                name="name"
+                placeholder="Your name"
+                required
+                type="text"
+              />
+            </label>
+
+            <label className="contact-form__field" htmlFor="contact-email">
+              <span className="contact-form__label">Email</span>
+              <input
+                autoComplete="email"
+                id="contact-email"
+                inputMode="email"
+                name="email"
+                placeholder="you@example.com"
+                required
+                type="email"
+              />
+            </label>
+          </div>
+
+          <label className="contact-form__field" htmlFor="contact-message">
+            <span className="contact-form__label">Message</span>
+            <textarea
+              id="contact-message"
+              name="message"
+              placeholder="Share a little about the role, project, or what you'd like to discuss."
+              required
+              rows="5"
+            />
+          </label>
+
+          <div className="contact-form__submit">
+            <button className="button button--primary" type="submit">
+              Send Message
+            </button>
+            <p className="contact-form__note">
+              This form is a preview and is not connected to a messaging service yet.
+            </p>
+          </div>
+
+          {submitAttempted && (
+            <p className="contact-form__status" role="status">
+              Your message about {selectedInquiry} has not been sent because this form is not
+              connected to a messaging service yet.
+            </p>
+          )}
+        </form>
+      </section>
+
+      <section className="contact-elsewhere" aria-labelledby="contact-elsewhere-heading">
+        <div className="contact-elsewhere__intro">
+          <p className="section-label">Elsewhere</p>
+          <h2 id="contact-elsewhere-heading">Find me online</h2>
+          <p>Explore my work, professional background, and updates on these platforms.</p>
+        </div>
+
+        <ul className="contact-elsewhere__list">
+          {socialLinks.map(({ label, href }) => (
+            <li key={label}>
+              <a href={href} rel="noreferrer" target="_blank">
+                <span className="contact-elsewhere__details">
+                  <span className="contact-elsewhere__name">{label}</span>
+                  <span className="contact-elsewhere__description">
+                    {socialDescriptions[label]}
+                  </span>
+                </span>
+                <span className="contact-elsewhere__url">{formatSocialUrl(href)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
