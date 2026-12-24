@@ -14,8 +14,9 @@ A modern personal portfolio for Telvin Muriuki, built with React and Vite. The s
 - Project detail routes and unavailable-project handling
 - Filterable blog index with category and reading-time metadata
 - Article detail routes and unavailable-article handling
-- Contact form with inquiry types and explicit preview status
-- Newsletter preview with a reset interaction
+- Contact form with inquiry types and API submission status
+- Newsletter sign-up with a reset interaction
+- Published projects and blog posts loaded from the portfolio API
 - Social profile links in the footer and contact page
 - Shared CTA and footer components
 - Browser history support for in-app navigation
@@ -95,7 +96,7 @@ The optimized output is written to `dist/`.
 
 ## Testing
 
-The test suite uses Vitest, jsdom, and Testing Library. It covers shared layout, social links, navigation, route handling, filtering, detail pages, and preview forms.
+The test suite uses Vitest, jsdom, and Testing Library. It covers shared layout, social links, navigation, route handling, filtering, detail pages, and API submissions.
 
 ```bash
 npm run test:run
@@ -115,6 +116,7 @@ npm run build
 src/
 ├── components/       Shared header, footer, navigation, CTA, and route links
 ├── contexts/         Shared CTA state and navigation context
+├── api/              API request client
 ├── data/             Home, project, blog, and social-profile content
 ├── lib/              Project and blog detail views
 ├── pages/            Main route-level pages
@@ -135,14 +137,23 @@ src/
 
 Some project entries and experience/technology sections are placeholders and should be replaced with real portfolio content.
 
-## Preview Integrations
+## API Integration
 
-The contact and newsletter forms intentionally demonstrate the interface only:
+Projects, blog posts, contact inquiries, and newsletter subscriptions use the backend API under `/api/v1`. Home-page copy and other portfolio sections remain local static content.
 
-- Contact submissions display a status confirming that no message was sent.
-- Newsletter sign-ups display a preview status until a mailing service is connected.
+During local development, Vite proxies `/api` requests to `http://127.0.0.1:5001`. To use the Docker Compose API port instead, start Vite with `API_PROXY_TARGET=http://localhost:8000 npm run dev`.
 
-Before production use, connect these forms to an appropriate email or form service and update the submit handlers in `src/pages/Contact.jsx` and `src/components/CTA.jsx`.
+Set `VITE_API_BASE_URL` to the backend origin when building for production, for example:
+
+```bash
+VITE_API_BASE_URL=https://your-api-host.example npm run build
+```
+
+For GitHub Pages, set `VITE_API_BASE_URL` and `VITE_TURNSTILE_SITE_KEY` as repository variables (Settings → Secrets and variables → Actions → Variables). The deployment workflows pass them to the build. The site key is public; the matching secret belongs only in the backend's environment.
+
+A production build without `VITE_API_BASE_URL` will display an API configuration error for dynamic content instead of silently showing stale local examples. Add the deployed portfolio's exact origin to the backend's `CORS_ORIGINS` configuration. Do not use wildcard origins.
+
+The public contact and newsletter routes validate the request schema in the backend but do not require authentication. CORS is not an abuse-prevention mechanism; the backend uses rate limits, a honeypot (`website`), and Cloudflare Turnstile (`captcha_token`) for that. Both forms send these fields. Frontend validation and disabled submit buttons are usability measures, not security controls.
 
 ## Deployment
 

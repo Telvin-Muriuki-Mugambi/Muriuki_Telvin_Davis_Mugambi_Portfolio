@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { copyFile } from 'node:fs/promises'
+import { env } from 'node:process'
 import { defineConfig } from 'vite'
 
 const { homepage } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
@@ -19,6 +20,16 @@ export default defineConfig(({ command }) => ({
         }]
       : []),
   ],
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: env.API_PROXY_TARGET || 'http://127.0.0.1:5001',
+        changeOrigin: true,
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
   },
