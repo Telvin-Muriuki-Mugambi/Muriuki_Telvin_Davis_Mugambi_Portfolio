@@ -100,8 +100,9 @@
 }
 
 .project-list__year {
-  width: 40px;
+  min-width: 40px;
   flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .project-list__title h2 {

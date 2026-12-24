@@ -3,16 +3,11 @@ import { apiRequest } from '../api/client'
 import submissionFields from '../api/submissionFields'
 import HoneypotField from '../components/HoneypotField'
 import Turnstile from '../components/Turnstile'
-import socialLinks from '../data/socialLinks'
+import ResourceList from '../components/ResourceList'
+import useApiResource from '../hooks/useApiResource'
 import '../styles/pages/contact.css'
 
 const inquiryTypes = ['Hiring / Full-Time', 'Freelance Project', 'General / Hello']
-
-const socialDescriptions = {
-  GitHub: 'Code repositories and open-source work',
-  LinkedIn: 'Professional experience and career background',
-  X: 'Short-form notes and conversations',
-}
 
 function formatSocialUrl(href) {
   const url = new URL(href)
@@ -20,6 +15,7 @@ function formatSocialUrl(href) {
 }
 
 export default function Contact() {
+  const socials = useApiResource('/api/v1/socials')
   const [selectedInquiry, setSelectedInquiry] = useState(inquiryTypes[0])
   const [submissionStatus, setSubmissionStatus] = useState('idle')
   const [submissionMessage, setSubmissionMessage] = useState('')
@@ -160,21 +156,27 @@ export default function Contact() {
           <p>Explore my work, professional background, and updates on these platforms.</p>
         </div>
 
-        <ul className="contact-elsewhere__list">
-          {socialLinks.map(({ label, href }) => (
-            <li key={label}>
-              <a href={href} rel="noreferrer" target="_blank">
-                <span className="contact-elsewhere__details">
-                  <span className="contact-elsewhere__name">{label}</span>
-                  <span className="contact-elsewhere__description">
-                    {socialDescriptions[label]}
-                  </span>
-                </span>
-                <span className="contact-elsewhere__url">{formatSocialUrl(href)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ResourceList
+          resource={socials}
+          label="social links"
+          emptyMessage="No social links are available yet."
+        >
+          {(entries) => (
+            <ul className="contact-elsewhere__list">
+              {entries.map(({ id, platform, url, description }) => (
+                <li key={id}>
+                  <a href={url} rel="noreferrer" target="_blank">
+                    <span className="contact-elsewhere__details">
+                      <span className="contact-elsewhere__name">{platform}</span>
+                      <span className="contact-elsewhere__description">{description}</span>
+                    </span>
+                    <span className="contact-elsewhere__url">{formatSocialUrl(url)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </ResourceList>
       </section>
     </main>
   )

@@ -1,4 +1,9 @@
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '').replace(/\/api$/, '')
+// Accepts the backend origin with or without https:// or a trailing /api. Without
+// a scheme, the browser would treat the host as a path on this site.
+const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '')
+  .replace(/^(?!https?:\/\/)(?=.)/i, 'https://')
 const apiBaseUrl = configuredBaseUrl || (import.meta.env.DEV ? '' : null)
 
 export class APIError extends Error {
