@@ -16,7 +16,7 @@ A modern personal portfolio for Telvin Muriuki, built with React and Vite. The s
 - Article detail routes and unavailable-article handling
 - Contact form with inquiry types and API submission status
 - Newsletter sign-up with a reset interaction
-- Published projects and blog posts loaded from the portfolio API
+- Projects, blog posts, experience, tech stack, and social links loaded from the portfolio API
 - Social profile links in the footer and contact page
 - Shared CTA and footer components
 - Browser history support for in-app navigation
@@ -117,11 +117,12 @@ src/
 ├── components/       Shared header, footer, navigation, CTA, and route links
 ├── contexts/         Shared CTA state and navigation context
 ├── api/              API request client
-├── data/             Home, project, blog, and social-profile content
+├── data/             Static home-page introduction and focus areas
 ├── lib/              Project and blog detail views
 ├── pages/            Main route-level pages
 ├── styles/           Global and feature-specific CSS
-├── tests/            Vitest and Testing Library tests
+├── tests/            Vitest and Testing Library tests and fixtures
+├── utils/            Shared formatting helpers
 ├── App.jsx           Application root
 └── main.jsx          React entry point
 ```
@@ -129,17 +130,25 @@ src/
 ## Customizing Content
 
 - Personal introduction and focus areas: `src/data/homeData.js`
-- Project titles, summaries, categories, and case-study details: `src/data/projects.js`
-- Blog posts and article content: `src/data/blogPosts.js`
-- GitHub, LinkedIn, and X links: `src/data/socialLinks.js`
+- Projects, blog posts, experience, tech stack, and social links: the backend database, through the admin app
 - Header navigation and mobile navigation: `src/components/Header.jsx`
 - Shared section styles: `src/styles/`
 
-Some project entries and experience/technology sections are placeholders and should be replaced with real portfolio content.
+The home page previews up to three projects, with featured ones first, and the three most recent articles.
 
 ## API Integration
 
-Projects, blog posts, contact inquiries, and newsletter subscriptions use the backend API under `/api/v1`. Home-page copy and other portfolio sections remain local static content.
+The backend API under `/api/v1` handles contact inquiries and newsletter subscriptions, and provides this content:
+
+| Endpoint | Used by |
+| --- | --- |
+| `/projects` | Home, projects, and project detail pages |
+| `/blog` | Home, blog, and article detail pages |
+| `/experience` | Home page |
+| `/tech-stack` | Home page |
+| `/socials` | Footer and contact page |
+
+Only the home-page introduction and focus areas remain static, in `src/data/homeData.js`.
 
 During local development, Vite proxies `/api` requests to `http://127.0.0.1:5001`. To use the Docker Compose API port instead, start Vite with `API_PROXY_TARGET=http://localhost:8000 npm run dev`.
 

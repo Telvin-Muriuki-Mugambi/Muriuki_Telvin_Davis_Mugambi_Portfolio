@@ -2,11 +2,11 @@ Public client: backend integration contract
 
 What should be dynamic
 
-- Load published projects and blog posts from the API.
+- Load published projects, blog posts, experience, tech stack, and socials from
+  the API.
 - Submit contact form inquiries and newsletter subscriptions to the API.
-- Keep the rest of the portfolio (home-page copy and other static sections)
-  static; do not add reads for experience, tech stack, socials, or testimonials
-  unless requested later.
+- Keep the home-page introduction and focus areas static; do not add reads for
+  testimonials unless requested later.
 
 Base URL and deployment
 
@@ -190,5 +190,6 @@ URL preference and deployment note
 - Railway deployment is the intended next step after the current work is done;
   this note records that preference and is not a request to deploy it now.
 
-The only backend public reads required for the current client scope are
-projects and blog. All other displayed portfolio content remains static.
+The backend public reads required for the current client scope are projects,
+blog, experience, tech-stack, and socials. Only the home-page introduction and
+focus areas remain static.
