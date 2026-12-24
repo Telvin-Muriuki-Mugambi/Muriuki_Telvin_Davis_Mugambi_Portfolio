@@ -8,8 +8,6 @@ import Home from '../pages/Home'
 import Projects from '../pages/Projects'
 import BlogDetail from '../lib/BlogDetail'
 import ProjectDetail from '../lib/ProjectDetail'
-import blogPosts from '../data/blogPosts'
-import projects from '../data/projects'
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 const pagePaths = {
@@ -76,12 +74,12 @@ export default function Navigation() {
       <Header currentPage={currentPage} onNavigate={navigate} />
       {projectMatch ? (
         <ProjectDetail
-          project={projects.find(({ id }) => id === projectMatch[1])}
+          slug={projectMatch[1]}
           onNavigate={navigate}
         />
       ) : blogMatch ? (
         <BlogDetail
-          post={blogPosts.find(({ id }) => id === blogMatch[1])}
+          slug={blogMatch[1]}
           onNavigate={navigate}
         />
       ) : (

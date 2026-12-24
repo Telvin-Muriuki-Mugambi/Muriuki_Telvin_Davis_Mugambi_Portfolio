@@ -1,10 +1,71 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import App from '../App';
+import blogPosts from '../data/blogPosts';
+import projects from '../data/projects';
+
+const apiProjects = projects.map((project) => ({
+  ...project,
+  slug: project.id,
+}));
+
+const apiBlogPosts = blogPosts.map((post) => ({
+  ...post,
+  slug: post.id,
+}));
+
+function jsonResponse(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
+    const requestUrl = String(url);
+
+    if (requestUrl.includes('/api/v1/projects?')) {
+      return jsonResponse(apiProjects);
+    }
+
+    if (requestUrl.includes('/api/v1/blog?')) {
+      return jsonResponse(apiBlogPosts);
+    }
+
+    const projectMatch = requestUrl.match(/\/api\/v1\/projects\/([^/?]+)$/);
+    if (projectMatch) {
+      const project = apiProjects.find(({ slug }) => slug === projectMatch[1]);
+      return project
+        ? jsonResponse(project)
+        : jsonResponse({ error: { code: 'NOT_FOUND', message: 'Project not found.' } }, 404);
+    }
+
+    const blogMatch = requestUrl.match(/\/api\/v1\/blog\/([^/?]+)$/);
+    if (blogMatch) {
+      const post = apiBlogPosts.find(({ slug }) => slug === blogMatch[1]);
+      return post
+        ? jsonResponse(post)
+        : jsonResponse({ error: { code: 'NOT_FOUND', message: 'Article not found.' } }, 404);
+    }
+
+    if (requestUrl.endsWith('/api/v1/contact')) {
+      return jsonResponse({ id: 'inquiry-id' }, 201);
+    }
+
+    if (requestUrl.endsWith('/api/v1/newsletter/subscriptions')) {
+      return jsonResponse({ id: 'subscriber-id' }, 201);
+    }
+
+    throw new Error(`Unexpected API request: ${requestUrl} ${options.method ?? 'GET'}`);
+  }));
+});
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
 });
 
@@ -37,7 +98,7 @@ describe('App Component', () => {
     );
   });
 
-  it('renders the contact form and shows that submissions are not sent yet', async () => {
+  it('submits the contact form with its selected inquiry type', async () => {
     render(<App />);
 
     fireEvent.click(
@@ -66,9 +127,51 @@ describe('App Component', () => {
     fireEvent.submit(screen.getByRole('form', { name: 'Contact form' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Your message about Freelance Project has not been sent',
+      'Your message about Freelance Project was sent.',
     );
+    const contactRequest = fetch.mock.calls.find(([url]) => String(url).endsWith('/api/v1/contact'));
+    expect(contactRequest[1].method).toBe('POST');
+    expect(JSON.parse(contactRequest[1].body)).toEqual({
+      name: 'Alex Rivera',
+      email: 'alex@example.com',
+      message: 'I would like to discuss a project.',
+      inquiryType: 'Freelance Project',
+      website: '',
+    });
     expect(screen.queryByRole('heading', { name: 'Message sent' })).not.toBeInTheDocument();
+  });
+
+  it('surfaces contact API validation errors without showing success', async () => {
+    fetch.mockResolvedValueOnce(jsonResponse({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Request data is invalid.',
+        details: { email: ['Not a valid email address.'] },
+      },
+    }, 400));
+    render(<App />);
+
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', {
+        name: 'Contact',
+      }),
+    );
+    await screen.findByRole('heading', { name: 'Reach Out' });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Alex Rivera' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), {
+      target: { value: 'alex@example.com' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
+      target: { value: 'Hello.' },
+    });
+    fireEvent.submit(screen.getByRole('form', { name: 'Contact form' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Request data is invalid. email: Not a valid email address.',
+    );
+    expect(screen.queryByText(/was sent/)).not.toBeInTheDocument();
   });
 
   it('opens the mobile navigation and closes it after selecting a link', async () => {
@@ -110,6 +213,7 @@ describe('App Component', () => {
     });
     expect(screen.getByRole('heading', { name: 'Interested in working together?' })).toBeInTheDocument();
 
+    await screen.findByRole('button', { name: 'Systems' });
     fireEvent.click(screen.getByRole('button', { name: 'Systems' }));
     expect(screen.getByRole('link', { name: /Sample Systems Project/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Sample Web Application/ })).not.toBeInTheDocument();
@@ -123,11 +227,11 @@ describe('App Component', () => {
     expect(screen.getByRole('heading', { name: 'Working on something similar?' })).toBeInTheDocument();
   });
 
-  it('shows a not-found state for an unknown project ID', () => {
+  it('shows a not-found state for an unknown project slug', async () => {
     window.history.replaceState(null, '', '/projects/unknown-project');
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'This project is unavailable.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'This project is unavailable.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to all projects/ })).toHaveAttribute('href', '/projects');
   });
 
@@ -141,6 +245,7 @@ describe('App Component', () => {
     expect(screen.getByRole('heading', { name: "Read new essays when they're published" })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
 
+    await screen.findByRole('button', { name: 'Engineering' });
     fireEvent.click(screen.getByRole('button', { name: 'Engineering' }));
     expect(screen.getByRole('link', { name: /Why a Plain SQLite Cache/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Designing Calm Interfaces/ })).not.toBeInTheDocument();
@@ -155,7 +260,7 @@ describe('App Component', () => {
     expect(screen.getByRole('heading', { name: "Read new essays when they're published" })).toBeInTheDocument();
   });
 
-  it('explains that the newsletter form is a preview until connected', async () => {
+  it('submits newsletter subscriptions to the API', async () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('link', { name: 'Blog' }));
@@ -169,17 +274,22 @@ describe('App Component', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Newsletter sign-up will be available once the site is connected to a mailing service.',
+      "You're subscribed to new article updates.",
     );
+    const newsletterRequest = fetch.mock.calls.find(([url]) => (
+      String(url).endsWith('/api/v1/newsletter/subscriptions')
+    ));
+    expect(newsletterRequest[1].method).toBe('POST');
+    expect(JSON.parse(newsletterRequest[1].body)).toEqual({ email: 'reader@example.com', website: '' });
     fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));
     expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveFocus();
   });
 
-  it('renders a not-found state for an unknown article ID', () => {
+  it('renders a not-found state for an unknown article slug', async () => {
     window.history.replaceState(null, '', '/blog/unknown-article');
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'This article is unavailable.' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'This article is unavailable.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to all writing/ })).toHaveAttribute('href', '/blog');
   });
 });
