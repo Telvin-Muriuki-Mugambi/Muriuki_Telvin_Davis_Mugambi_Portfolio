@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import App from '../App';
-import blogPosts from '../data/blogPosts';
-import projects from '../data/projects';
+import blogPosts from './fixtures/blogPosts';
+import projects from './fixtures/projects';
+import { experience, socials, techStack } from './fixtures/portfolio';
 
 const apiProjects = projects.map((project) => ({
   ...project,
@@ -33,6 +34,18 @@ beforeEach(() => {
 
     if (requestUrl.includes('/api/v1/blog?')) {
       return jsonResponse(apiBlogPosts);
+    }
+
+    if (requestUrl.endsWith('/api/v1/experience')) {
+      return jsonResponse(experience);
+    }
+
+    if (requestUrl.endsWith('/api/v1/tech-stack')) {
+      return jsonResponse(techStack);
+    }
+
+    if (requestUrl.endsWith('/api/v1/socials')) {
+      return jsonResponse(socials);
     }
 
     const projectMatch = requestUrl.match(/\/api\/v1\/projects\/([^/?]+)$/);
@@ -80,10 +93,71 @@ describe('App Component', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
-  it('renders the provided social links in the footer', () => {
+  it('renders home page sections from the API', async () => {
     render(<App />);
 
-    const socialNavigation = within(screen.getByRole('navigation', { name: 'Social links' }));
+    expect(await screen.findByRole('heading', { name: 'Engineer · Acme' })).toBeInTheDocument();
+    expect(screen.getByText('2024—Now')).toBeInTheDocument();
+    expect(screen.getByText('2021—2024')).toBeInTheDocument();
+    expect(await screen.findByText('Python, Flask')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Sample Web Application/ })).toHaveAttribute(
+      'href',
+      '/projects/sample-web-application',
+    );
+    expect(await screen.findByRole('link', { name: /Designing Calm Interfaces/ })).toHaveAttribute(
+      'href',
+      '/blog/designing-calm-interfaces',
+    );
+  });
+
+  it('lists featured projects first and limits the home preview to three', async () => {
+    const entries = [1, 2, 3, 4].map((number) => ({
+      id: `id-${number}`,
+      slug: `project-${number}`,
+      title: `Project ${number}`,
+      is_featured: number === 4,
+    }));
+    const defaultFetch = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, options) => (
+      String(url).includes('/api/v1/projects?') ? jsonResponse(entries) : defaultFetch(url, options)
+    ));
+    render(<App />);
+
+    await screen.findByRole('heading', { name: 'Project 4' });
+    expect(screen.getAllByRole('heading', { name: /^Project \d$/ }).map((heading) => heading.textContent))
+      .toEqual(['Project 4', 'Project 1', 'Project 2']);
+  });
+
+  it('keeps other home sections visible when one request fails', async () => {
+    const defaultFetch = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url, options) => (
+      String(url).endsWith('/api/v1/experience')
+        ? jsonResponse({ error: { message: 'Service unavailable.' } }, 503)
+        : defaultFetch(url, options)
+    ));
+    render(<App />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load experience: Service unavailable.',
+    );
+    expect(await screen.findByText('Python, Flask')).toBeInTheDocument();
+  });
+
+  it('shows empty states when the API has no home content', async () => {
+    fetch.mockImplementation(async () => jsonResponse([]));
+    render(<App />);
+
+    expect(await screen.findByText('No experience has been added yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No technologies have been added yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No published projects are available yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No published articles are available yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Social links' })).not.toBeInTheDocument();
+  });
+
+  it('renders social links from the API in the footer', async () => {
+    render(<App />);
+
+    const socialNavigation = within(await screen.findByRole('navigation', { name: 'Social links' }));
     expect(socialNavigation.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/Telvin-Muriuki-Mugambi',
@@ -110,7 +184,7 @@ describe('App Component', () => {
       expect(screen.getByRole('heading', { name: 'Reach Out' })).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('link', { name: /Code repositories/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Code repositories/ })).toHaveAttribute(
       'href',
       'https://github.com/Telvin-Muriuki-Mugambi',
     );
@@ -142,13 +216,6 @@ describe('App Component', () => {
   });
 
   it('surfaces contact API validation errors without showing success', async () => {
-    fetch.mockResolvedValueOnce(jsonResponse({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'Request data is invalid.',
-        details: { email: ['Not a valid email address.'] },
-      },
-    }, 400));
     render(<App />);
 
     fireEvent.click(
@@ -166,6 +233,14 @@ describe('App Component', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'Hello.' },
     });
+    await screen.findByRole('link', { name: /Code repositories/ });
+    fetch.mockResolvedValueOnce(jsonResponse({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Request data is invalid.',
+        details: { email: ['Not a valid email address.'] },
+      },
+    }, 400));
     fireEvent.submit(screen.getByRole('form', { name: 'Contact form' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

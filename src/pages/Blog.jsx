@@ -2,15 +2,8 @@ import { useState } from 'react'
 import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import useApiResource from '../hooks/useApiResource'
+import formatPublishedDate from '../utils/formatPublishedDate'
 import '../styles/pages/blog.css'
-
-function formatPublishedDate(publishedAt) {
-  return new Date(`${publishedAt}T00:00:00`).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
-}
 
 export default function Blog({ onNavigate }) {
   const [selectedTopic, setSelectedTopic] = useState('All')
