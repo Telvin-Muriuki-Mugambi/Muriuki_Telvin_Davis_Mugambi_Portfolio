@@ -1,0 +1,194 @@
+Public client: backend integration contract
+
+What should be dynamic
+
+- Load published projects and blog posts from the API.
+- Submit contact form inquiries and newsletter subscriptions to the API.
+- Keep the rest of the portfolio (home-page copy and other static sections)
+  static; do not add reads for experience, tech stack, socials, or testimonials
+  unless requested later.
+
+Base URL and deployment
+
+- Local Flask development server: http://127.0.0.1:5001 (also
+  http://localhost:5001). This is the base URL to use for local development.
+- Docker Compose exposes the API at http://localhost:8000.
+- No production API hostname is configured in this repository. Obtain the
+  deployed backend URL from whoever manages its hosting; do not assume the
+  local URL is the production endpoint.
+- There is no API root page, /health endpoint, or OpenAPI/Swagger document.
+  Their returning 404 is expected; use the routes below.
+
+Database-backed reads
+
+GET /api/v1/projects
+
+- Returns a JSON array containing published projects only.
+- Optional query parameters: category, type, featured=true, page, limit.
+- Pagination defaults to page=1 and limit=50; limit must be 1-100.
+- Each object includes schema fields such as id, title, slug, summary,
+  timeline, content, project_type, category, live_url, repo_url, status,
+  is_featured, published_at, created_at, updated_at, tech_stack, case_study,
+  media, blogs, and testimonials. The public response also adds year, role,
+  description, technologies (array of names), overview, challenge, approach,
+  and outcome.
+
+Example shape:
+[
+  {
+    "id": "<uuid>",
+    "title": "Example project",
+    "slug": "example-project",
+    "summary": "...",
+    "timeline": "2026",
+    "content": null,
+    "project_type": "Personal Project",
+    "category": "Backend",
+    "live_url": null,
+    "repo_url": null,
+    "status": "published",
+    "is_featured": false,
+    "published_at": "<ISO-8601 timestamp>",
+    "created_at": "<ISO-8601 timestamp>",
+    "updated_at": "<ISO-8601 timestamp>",
+    "tech_stack": [],
+    "case_study": null,
+    "media": [],
+    "blogs": [],
+    "testimonials": [],
+    "year": "2026",
+    "role": "Personal Project",
+    "description": "...",
+    "technologies": [],
+    "overview": null,
+    "challenge": null,
+    "approach": null,
+    "outcome": null
+  }
+]
+
+GET /api/v1/projects/<slug-or-uuid>
+
+- Returns one published project using the same object shape. Unknown or
+  unpublished projects return 404 with
+  {"error":{"code":"NOT_FOUND","message":"Project not found."}}.
+
+GET /api/v1/blog (also /api/v1/blogs)
+
+- Returns a JSON array of published posts only.
+- Optional query parameters: topic or category, page, limit. Pagination
+  defaults to page=1 and limit=50; limit must be 1-100.
+- Each object contains schema fields id, title, slug, excerpt, content,
+  topic, read_time_minutes, status, published_at, created_at, updated_at,
+  projects, and media. For the public response, content is an array of
+  Markdown-derived blocks, and category, readTime, and publishedAt are added.
+
+Example shape:
+[
+  {
+    "id": "<uuid>",
+    "title": "Example post",
+    "slug": "example-post",
+    "excerpt": "...",
+    "content": [{"type":"paragraph","text":"..."}],
+    "topic": "Engineering",
+    "read_time_minutes": 5,
+    "status": "published",
+    "published_at": "<ISO-8601 timestamp>",
+    "created_at": "<ISO-8601 timestamp>",
+    "updated_at": "<ISO-8601 timestamp>",
+    "projects": [],
+    "media": [],
+    "category": "Engineering",
+    "readTime": 5,
+    "publishedAt": "2026-12-19"
+  }
+]
+
+GET /api/v1/blog/<slug-or-uuid> (also /api/v1/blogs/<slug-or-uuid>)
+
+- Returns one published post using the same object shape. Unknown or
+  unpublished posts return 404.
+
+Public submissions
+
+POST /api/v1/contact (also /api/v1/inquiries)
+
+- Send JSON with name, email, message, and inquiry_type. The backend also
+  accepts inquiryType. inquiry_type may be hiring, freelance, or general;
+  the display labels "Hiring / Full-Time", "Freelance Project", and
+  "General / Hello" are accepted via inquiryType.
+- Success: 201 JSON inquiry object with id, name, email, inquiry_type,
+  message, status, and created_at.
+- Example request:
+  {"name":"Jane Example","email":"jane@example.com","inquiryType":"Freelance Project","message":"Hello"}
+- Success response shape (created_at is an ISO-8601 timestamp):
+  {"id":"<uuid>","name":"Jane Example","email":"jane@example.com","inquiry_type":"freelance","message":"Hello","status":"unread","created_at":"<ISO-8601 timestamp>"}
+
+POST /api/v1/newsletter/subscriptions (also /api/v1/followers)
+
+- Send JSON with email only.
+- Success: 201 JSON follower object for a new subscription; 200 for an
+  existing subscriber or when a previously unsubscribed address is reactivated.
+  The object contains id, email, status, subscribed_at, and unsubscribed_at.
+- Example request:
+  {"email":"jane@example.com"}
+- Success response shape (timestamps are ISO-8601; unsubscribed_at is null
+  for an active subscription):
+  {"id":"<uuid>","email":"jane@example.com","status":"active","subscribed_at":"<ISO-8601 timestamp>","unsubscribed_at":null}
+
+Submission errors
+
+- Both POST endpoints require Content-Type: application/json and a JSON object.
+- Missing/incorrect content type returns 415:
+  {"error":{"code":"UNSUPPORTED_MEDIA_TYPE","message":"Content-Type must be application/json."}}
+- Malformed JSON returns 400:
+  {"error":{"code":"INVALID_JSON","message":"Malformed JSON request body."}}
+- A non-object JSON body returns 400:
+  {"error":{"code":"INVALID_BODY","message":"A JSON object is required."}}
+- Invalid or missing fields, invalid email, unsupported inquiry type, or
+  unexpected fields return 400 with an error envelope. Schema validation
+  includes a details object, for example:
+  {"error":{"code":"VALIDATION_ERROR","message":"Request data is invalid.","details":{"email":["Not a valid email address."]}}}
+- Contact request fields must be name, email, message, and inquiry_type or
+  inquiryType. Newsletter accepts exactly email, with no extra fields.
+
+CORS and security notes
+
+- CORS is read from the backend's CORS_ORIGINS environment variable as a
+  comma-separated list of exact origins (scheme + host + optional port; no
+  URL paths). Add the public site's exact deployed origin there, and the
+  development origin when needed, then restart/redeploy the backend. Do not
+  use "*". The repository's .env.example currently contains placeholder
+  GitHub Pages/admin origins and http://localhost:5173; it does not establish
+  the production public-site origin.
+- For local Vite development, ensure http://localhost:5173 is on the local
+  backend's CORS_ORIGINS list. A production public-site origin must be added
+  to the deployed backend environment, not just the frontend.
+- CORS is configured to emit cross-origin headers for listed origins, allows
+  credentials, the Authorization and Content-Type headers, and GET, POST, PUT,
+  PATCH, DELETE, and OPTIONS methods. The public POST routes do not use
+  cookies or require credentials. CORS is a browser policy, not authentication
+  or server-side origin enforcement; non-browser clients can still call public
+  endpoints.
+- These public endpoints do not require authentication. The backend validates
+  JSON shape and fields, but there is no rate limiter, CAPTCHA, or honeypot
+  protection implemented in this repository. Do not claim that client-side
+  validation or CORS protects the submission endpoints from abuse. Backend
+  abuse prevention should be added/configured separately before relying on it
+  in production.
+
+URL preference and deployment note
+
+- Use http://localhost:5001 as the local development API base URL (or
+  http://localhost:8000 when using Docker Compose).
+- For the deployed portfolio, configure an HTTPS API base URL from the Railway
+  deployment after Railway creates/provides the service domain. No production
+  HTTPS API URL exists in this repository yet, so do not substitute
+  127.0.0.1, localhost, or a guessed Railway hostname. Keep the frontend's API
+  base URL configurable per environment.
+- Railway deployment is the intended next step after the current work is done;
+  this note records that preference and is not a request to deploy it now.
+
+The only backend public reads required for the current client scope are
+projects and blog. All other displayed portfolio content remains static.

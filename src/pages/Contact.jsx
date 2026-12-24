@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { apiRequest } from '../api/client'
+import submissionFields from '../api/submissionFields'
+import HoneypotField from '../components/HoneypotField'
+import Turnstile from '../components/Turnstile'
 import socialLinks from '../data/socialLinks'
 import '../styles/pages/contact.css'
 
@@ -17,11 +21,34 @@ function formatSocialUrl(href) {
 
 export default function Contact() {
   const [selectedInquiry, setSelectedInquiry] = useState(inquiryTypes[0])
-  const [submitAttempted, setSubmitAttempted] = useState(false)
+  const [submissionStatus, setSubmissionStatus] = useState('idle')
+  const [submissionMessage, setSubmissionMessage] = useState('')
+  const [captchaKey, setCaptchaKey] = useState(0)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setSubmitAttempted(true)
+    const formData = new FormData(event.currentTarget)
+    const submission = {
+      name: formData.get('name').trim(),
+      email: formData.get('email').trim(),
+      message: formData.get('message').trim(),
+      inquiryType: selectedInquiry,
+      ...submissionFields(formData),
+    }
+
+    setSubmissionStatus('submitting')
+    setSubmissionMessage('')
+
+    try {
+      await apiRequest('/api/v1/contact', { method: 'POST', body: submission })
+      setSubmissionStatus('success')
+      setSubmissionMessage(`Your message about ${selectedInquiry} was sent. I'll be in touch soon.`)
+    } catch (error) {
+      setSubmissionStatus('error')
+      setSubmissionMessage(`Your message could not be sent. ${error.message}`)
+    } finally {
+      setCaptchaKey((key) => key + 1)
+    }
   }
 
   return (
@@ -36,7 +63,12 @@ export default function Contact() {
       </section>
 
       <section className="contact-form-section" aria-label="Send a message">
-        <form aria-label="Contact form" className="contact-form" onSubmit={handleSubmit}>
+        <form
+          aria-busy={submissionStatus === 'submitting'}
+          aria-label="Contact form"
+          className="contact-form"
+          onSubmit={handleSubmit}
+        >
           <div className="contact-form__field">
             <span className="contact-form__label">Inquiry type</span>
             <div className="contact-form__inquiry-types" role="group" aria-label="Inquiry type">
@@ -96,19 +128,26 @@ export default function Contact() {
             />
           </label>
 
+          <HoneypotField />
+          <Turnstile action="contact" key={captchaKey} />
+
           <div className="contact-form__submit">
-            <button className="button button--primary" type="submit">
-              Send Message
+            <button
+              className="button button--primary"
+              disabled={submissionStatus === 'submitting'}
+              type="submit"
+            >
+              {submissionStatus === 'submitting' ? 'Sending…' : 'Send Message'}
             </button>
-            <p className="contact-form__note">
-              This form is a preview and is not connected to a messaging service yet.
-            </p>
+            <p className="contact-form__note">Your message will be added to the contact inbox.</p>
           </div>
 
-          {submitAttempted && (
-            <p className="contact-form__status" role="status">
-              Your message about {selectedInquiry} has not been sent because this form is not
-              connected to a messaging service yet.
+          {submissionMessage && (
+            <p
+              className="contact-form__status"
+              role={submissionStatus === 'error' ? 'alert' : 'status'}
+            >
+              {submissionMessage}
             </p>
           )}
         </form>

@@ -1,5 +1,6 @@
 import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
+import useApiResource from '../hooks/useApiResource'
 import '../styles/pages/blog-detail.css'
 
 function formatPublishedDate(publishedAt) {
@@ -10,7 +11,35 @@ function formatPublishedDate(publishedAt) {
   })
 }
 
-export default function BlogDetail({ post, onNavigate }) {
+export default function BlogDetail({ slug, onNavigate }) {
+  const { data: post, error, loading } = useApiResource(
+    `/api/v1/blog/${encodeURIComponent(slug)}`,
+  )
+
+  if (loading) {
+    return <main className="home-content blog-detail" id="top"><p role="status">Loading article…</p></main>
+  }
+
+  if (error && error.status !== 404) {
+    return (
+      <main className="home-content blog-detail" id="top">
+        <p role="alert">Unable to load article: {error.message}</p>
+      </main>
+    )
+  }
+
+  if (
+    !loading
+    && !error
+    && (!post || typeof post !== 'object' || Array.isArray(post) || !Array.isArray(post.content))
+  ) {
+    return (
+      <main className="home-content blog-detail" id="top">
+        <p role="alert">The API returned an unexpected article response.</p>
+      </main>
+    )
+  }
+
   if (!post) {
     return (
       <main className="home-content blog-detail blog-detail--not-found" id="top">
@@ -42,7 +71,7 @@ export default function BlogDetail({ post, onNavigate }) {
         </header>
 
         <div className="blog-detail__content">
-          {post.content.map((block, index) => {
+          {(post.content ?? []).map((block, index) => {
             if (block.type === 'heading') {
               return <h2 key={`${block.type}-${index}`}>{block.text}</h2>
             }
