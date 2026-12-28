@@ -55,13 +55,14 @@
   text-wrap: pretty;
 }
 
+.blog-detail__content > p:first-child,
 .blog-detail__content .blog-detail__lead {
   color: var(--color-text);
   font-size: 18px;
   line-height: 30px;
 }
 
-.blog-detail__content h2 {
+.blog-detail__content :is(h2, h3, h4, h5, h6) {
   max-width: 68ch;
   margin: 8px 0 -16px;
   font-size: 20px;
@@ -74,6 +75,113 @@
   border-left: 2px solid var(--color-primary);
   color: var(--color-text);
   font-style: italic;
+}
+
+.blog-detail__content :is(h3, h4, h5, h6) {
+  font-size: 17px;
+}
+
+.blog-detail__content blockquote p {
+  color: inherit;
+}
+
+.blog-detail__content blockquote p + p {
+  margin-top: 12px;
+}
+
+.blog-detail__content :is(ul, ol) {
+  max-width: 68ch;
+  padding-left: 24px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 29px;
+}
+
+.blog-detail__content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-detail__content a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* No italic font is loaded, so let the browser slant the regular one. */
+.blog-detail__content em {
+  font-synthesis: style;
+}
+
+.blog-detail__content strong {
+  color: var(--color-text);
+}
+
+.blog-detail__content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.blog-detail__content code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  font: 0.875em var(--font-label);
+  overflow-wrap: anywhere;
+}
+
+.blog-detail__content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 16px;
+  border: 1px solid var(--color-outline);
+  border-radius: 6px;
+  margin: 0;
+  background: var(--color-paper);
+  line-height: 1.6;
+}
+
+.blog-detail__content pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  overflow-wrap: normal;
+}
+
+.blog-detail__content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.blog-detail__content :is(th, td) {
+  padding: 8px 12px;
+  border: 1px solid var(--color-outline);
+  text-align: left;
+}
+
+.blog-detail__content hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--color-outline);
+  margin: 0;
+}
+
+.blog-detail__video {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+}
+
+.blog-detail__video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .blog-detail--not-found {

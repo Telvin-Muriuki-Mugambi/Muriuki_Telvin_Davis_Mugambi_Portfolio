@@ -335,6 +335,24 @@ describe('App Component', () => {
     expect(screen.getByRole('heading', { name: "Read new essays when they're published" })).toBeInTheDocument();
   });
 
+  it('renders the article Markdown when the API provides it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({
+      ...apiBlogPosts[0],
+      markdown: '# Intro\n\nSome **bold** text and a [link](https://example.com).\n\n- One\n- Two\n\n```\nconst a = 1\n```\n\n<script>bad()</script>',
+    })));
+    window.history.replaceState(null, '', '/blog/designing-calm-interfaces');
+    const { container } = render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Intro', level: 2 })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByText('bold').tagName).toBe('STRONG');
+    expect(screen.getByRole('link', { name: 'link' })).toHaveAttribute('href', 'https://example.com');
+    const content = container.querySelector('.blog-detail__content');
+    expect(within(content).getAllByRole('listitem')).toHaveLength(2);
+    expect(content.querySelector('pre code')).toHaveTextContent('const a = 1');
+    expect(content.querySelector('script')).toBeNull();
+  });
+
   it('submits newsletter subscriptions to the API', async () => {
     render(<App />);
 
