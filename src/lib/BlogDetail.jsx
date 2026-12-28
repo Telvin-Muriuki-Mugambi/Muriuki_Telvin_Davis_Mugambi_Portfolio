@@ -1,13 +1,19 @@
+import { lazy, Suspense } from 'react'
 import CTA from '../components/CTA'
 import RouteLink from '../components/RouteLink'
 import useApiResource from '../hooks/useApiResource'
 import formatPublishedDate from '../utils/formatPublishedDate'
 import '../styles/pages/blog-detail.css'
 
+const Markdown = lazy(() => import('../components/Markdown'))
+
 export default function BlogDetail({ slug, onNavigate }) {
   const { data: post, error, loading } = useApiResource(
     `/api/v1/blog/${encodeURIComponent(slug)}`,
   )
+
+  // Older backend versions only send `content`, which has plain blocks without inline formatting.
+  const hasMarkdown = typeof post?.markdown === 'string'
 
   if (loading) {
     return <main className="home-content blog-detail" id="top"><p role="status">Loading article…</p></main>
@@ -24,7 +30,7 @@ export default function BlogDetail({ slug, onNavigate }) {
   if (
     !loading
     && !error
-    && (!post || typeof post !== 'object' || Array.isArray(post) || !Array.isArray(post.content))
+    && (!post || typeof post !== 'object' || Array.isArray(post) || !(hasMarkdown || Array.isArray(post.content)))
   ) {
     return (
       <main className="home-content blog-detail" id="top">
@@ -64,7 +70,11 @@ export default function BlogDetail({ slug, onNavigate }) {
         </header>
 
         <div className="blog-detail__content">
-          {(post.content ?? []).map((block, index) => {
+          {hasMarkdown ? (
+            <Suspense fallback={<p role="status">Loading article…</p>}>
+              <Markdown>{post.markdown}</Markdown>
+            </Suspense>
+          ) : post.content.map((block, index) => {
             if (block.type === 'heading') {
               return <h2 key={`${block.type}-${index}`}>{block.text}</h2>
             }
